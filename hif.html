@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS POD | Strategic Feasibility Report</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0A2342;
+            --light-navy: #15325A;
+            --gold: #B49459;
+            --gold-light: #D4B985;
+            --off-white: #F5F5F0;
+            --text-dark: #1A1A1A;
+            --text-grey: #4A4A4A;
+            --success: #2E7D32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- SLIDE CONTAINER (1280x720) --- */
+        #deck-container {
+            width: 1280px;
+            height: 720px;
+            background-color: var(--off-white);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none; /* Hidden by default */
+            padding: 60px 40px 40px 40px; /* Top padding for tracker bar */
+            flex-direction: column;
+        }
+
+        .slide.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        /* Special layout for Cover Slide */
+        .slide.cover-slide {
+            background-color: var(--navy);
+            color: white;
+            justify-content: center;
+            align-items: flex-start; /* Left align */
+            padding: 80px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- NAVIGATION & TRACKER --- */
+        .tracker-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background-color: var(--navy);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        /* Hide tracker on cover slide */
+        .tracker-bar.hidden {
+            transform: translateY(-100%);
+        }
+
+        .tracker-logo {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 18px;
+            margin-right: 40px;
+            letter-spacing: 1px;
+        }
+
+        .tracker-steps {
+            display: flex;
+            flex-grow: 1;
+            gap: 2px;
+        }
+
+        .step {
+            flex: 1;
+            height: 4px;
+            background-color: rgba(255,255,255,0.2);
+            position: relative;
+        }
+
+        .step.active {
+            background-color: var(--gold);
+        }
+        
+        .step-label {
+            position: absolute;
+            top: 10px;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 0.5px;
+        }
+        
+        .step.active .step-label {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .nav-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 40px;
+            display: flex;
+            gap: 10px;
+            z-index: 999;
+        }
+
+        .nav-btn {
+            background: var(--navy);
+            color: white;
+            border: 1px solid var(--gold);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1.action-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: var(--navy);
+            margin-bottom: 20px;
+            line-height: 1.2;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--navy);
+            margin-bottom: 10px;
+        }
+
+        h2 { font-size: 18px; }
+        h3 { font-size: 16px; }
+
+        p, li, td {
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-grey);
+        }
+
+        strong { color: var(--navy); font-weight: 700; }
+
+        /* Cover Slide Typography */
+        .cover-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+        .cover-subtitle {
+            font-size: 24px;
+            color: white;
+            font-weight: 300;
+            margin-bottom: 60px;
+            border-left: 4px solid var(--gold);
+            padding-left: 20px;
+        }
+        .cover-meta {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            margin-top: auto;
+        }
+
+        /* --- LAYOUT UTILITIES --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 100%; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; height: 100%; }
+        .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; height: 100%; }
+        .grid-sidebar { display: grid; grid-template-columns: 1fr 3fr; gap: 20px; height: 100%; }
+        
+        .col { display: flex; flex-direction: column; gap: 15px; }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-top: 3px solid var(--navy);
+            flex-grow: 1;
+        }
+
+        .card.highlight {
+            background-color: var(--navy);
+            color: white;
+            border-top: 3px solid var(--gold);
+        }
+        
+        .card.highlight h2, .card.highlight p, .card.highlight li {
+            color: white;
+        }
+        
+        .card.highlight strong { color: var(--gold); }
+
+        .dense-list { list-style: none; }
+        .dense-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .dense-list li::before {
+            content: '\f054'; /* fa-chevron-right */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-size: 10px;
+            top: 3px;
+        }
+
+        /* --- DATA TABLES --- */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        
+        .data-table th {
+            text-align: left;
+            padding: 8px;
+            background-color: var(--navy);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .data-table td {
+            padding: 8px;
+            border-bottom: 1px solid #e0e0e0;
+            color: var(--text-dark);
+        }
+
+        .data-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* --- METRIC BOXES --- */
+        .metric-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .metric-box {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 10px;
+            border-left: 4px solid var(--gold);
+        }
+        
+        .metric-val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--navy);
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .metric-lbl {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-grey);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .tag.blue { background-color: rgba(10, 35, 66, 0.1); color: var(--navy); }
+        
+        /* Founder Image Style */
+        .founder-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .product-hero {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="deck-container">
+        
+        <div class="tracker-bar hidden" id="tracker">
+            <div class="tracker-logo"><i class="fa-solid fa-cube"></i> NEXUS POD</div>
+            <div class="tracker-steps">
+                <div class="step" id="step1"><span class="step-label">01. Exec Summary</span></div>
+                <div class="step" id="step2"><span class="step-label">02. Problem & Solution</span></div>
+                <div class="step" id="step3"><span class="step-label">03. Tech & Privacy</span></div>
+                <div class="step" id="step4"><span class="step-label">04. Market & Strategy</span></div>
+                <div class="step" id="step5"><span class="step-label">05. Commercials</span></div>
+                <div class="step" id="step6"><span class="step-label">06. Team</span></div>
+            </div>
+        </div>
+
+        <div class="slide cover-slide active">
+            <div style="margin-bottom: 40px; color: var(--gold); font-size: 20px;">
+                <i class="fa-solid fa-cube"></i> NEXUS POD
+            </div>
+            <h1 class="cover-title">Cognitive Infrastructure<br>for the AI Age.</h1>
+            <div class="cover-subtitle">
+                Solving the Open Office Paradox through<br>Privacy-First Intelligent Engineering.
+            </div>
+            
+            <div class="cover-meta">
+                <p style="color: rgba(255,255,255,0.8);"><strong>CONFIDENTIAL STRATEGY DECK</strong></p>
+                <p style="color: rgba(255,255,255,0.6); margin-top: 10px;">PREPARED as Pitch Deck</p>
+                <p style="color: rgba(255,255,255,0.6);">DATE: January 2026</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1 class="action-title">Nexus Pod Reinvents Work via AI-Adaptive, Privacy-First Infrastructure.</h1>
+            <div class="grid-3">
+                <div class="col">
+                    <div class="card highlight">
+                        <h2><i class="fa-solid fa-bullseye"></i> The Mission</h2>
+                        <p style="margin-top:10px;">To solve the "Open Office Paradox" by engineering a controlled micro-environment where focus, privacy, and cognitive comfort are guaranteed.</p>
+                        <p style="margin-top:15px; font-style: italic; border-left: 2px solid var(--gold); padding-left: 10px;">"Nexus Pod is not furniture. It is cognitive infrastructure."</p>
+                    </div>
+                    <div class="card">
+                        <h2><i class="fa-solid fa-layer-group"></i> Core Pillars</h2>
+                        <ul class="dense-list">
+                            <li><strong>Intelligence:</strong> AI adjusts lighting/airflow per user state.</li>
+                            <li><strong>Privacy:</strong> Zero-cloud processing, local wipe.</li>
+                            <li><strong>Integration:</strong> Enterprise API (Google/O365).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-chart-line"></i> Strategic Opportunity</h2>
+                        <p>The demand for focus infrastructure is driven by the failure of open-plan offices and the rise of hybrid work.</p>
+                        <div style="margin-top: 15px;">
+                            <div class="metric-row">
+                                <div class="metric-box">
+                                    <div class="metric-val">$14.2B</div>
+                                    <div class="metric-lbl">TAM (Smart Office)</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-val">3 Hrs</div>
+                                    <div class="metric-lbl">Daily Focus Loss</div>
+                                </div>
+                            </div>
+                            <div class="metric-row">
+                                <div class="metric-box">
+                                    <div class="metric-val">B2B</div>
+                                    <div class="metric-lbl">Primary Model</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-val">SaaS</div>
+                                    <div class="metric-lbl">Recurring Rev</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-list-check"></i> Why Now?</h2>
+                        <table class="data-table">
+                            <tr>
+                                <th>Driver</th>
+                                <th>Impact</th>
+                            </tr>
+                            <tr>
+                                <td><strong>AI Anxiety</strong></td>
+                                <td>Enterprises demand privacy-first hardware.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hybrid Work</strong></td>
+                                <td>Offices used for meetings; homes noisy.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mental Health</strong></td>
+                                <td>Burnout linked to sensory overload.</td>
+                            </tr>
+                        </table>
+                        <div style="margin-top: 20px; text-align: center;">
+                            <span class="tag blue">Scalable</span>
+                            <span class="tag blue">Defensible</span>
+                            <span class="tag blue">Necessary</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1 class="action-title">Current Environments Cause 30% Productivity Loss, Solved by Cognitive Isolation.</h1>
+            <div class="grid-sidebar">
+                <div class="col">
+                    <div class="card" style="background: #fdfdfd;">
+                        <h2><i class="fa-solid fa-triangle-exclamation"></i> The Friction</h2>
+                        <p>Open offices and public spaces create a hostile environment for deep work.</p>
+                        <br>
+                        <div class="metric-box" style="border-left-color: #d32f2f; margin-bottom: 10px;">
+                            <div class="metric-val" style="color: #d32f2f;">-3 Hours</div>
+                            <div class="metric-lbl">Lost per day/worker</div>
+                        </div>
+                        <ul class="dense-list" style="margin-top: 10px;">
+                            <li><strong>Noise:</strong> Continuous background decibels increase cortisol.</li>
+                            <li><strong>Privacy:</strong> Zero confidentiality for sensitive calls.</li>
+                            <li><strong>Security:</strong> IoT devices constantly "listening."</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col">
+                    <div class="card highlight">
+                        <h2><i class="fa-solid fa-check-double"></i> The Nexus Intervention</h2>
+                        <div class="grid-3">
+                            <div>
+                                <i class="fa-solid fa-volume-xmark" style="color: var(--gold); margin-bottom: 10px;"></i>
+                                <h3>Acoustic Isolation</h3>
+                                <p>Multi-layer acoustic walls achieve 45–60 dB noise reduction, turning chaos into a library-grade silence.</p>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-wind" style="color: var(--gold); margin-bottom: 10px;"></i>
+                                <h3>Bio-Adaptive Air</h3>
+                                <p>HEPA filtration and silent ventilation maintain oxygen levels to prevent cognitive fatigue.</p>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-lightbulb" style="color: var(--gold); margin-bottom: 10px;"></i>
+                                <h3>Circadian Lighting</h3>
+                                <p>High-CRI lighting adjusts color temperature automatically based on task (focus vs. wellness).</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="card">
+                            <h2>Paradigm Shift</h2>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Feature</th>
+                                        <th>Traditional Booth</th>
+                                        <th>Nexus Pod</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Environment</strong></td>
+                                        <td>Static Air/Light</td>
+                                        <td><strong>AI-Adaptive</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Data</strong></td>
+                                        <td>None</td>
+                                        <td><strong>Usage Analytics</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Privacy</strong></td>
+                                        <td>Visual Only</td>
+                                        <td><strong>Full Digital Wipe</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <h2>User Experience</h2>
+                            <p><strong>Seamless Integration:</strong></p>
+                            <ul class="dense-list">
+                                <li>Book via Slack / Outlook / G-Cal.</li>
+                                <li>Automated check-in via NFC.</li>
+                                <li>"Focus Mode" triggers DND on devices.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1 class="action-title">Proprietary "Privacy-by-Design" Architecture Creates a Defensible Moat.</h1>
+            <div class="grid-3">
+                <div class="col">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-microchip"></i> Hardware Stack</h2>
+                        <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                            <strong>Frame:</strong> Modular Aluminum (Recyclable)
+                        </div>
+                        <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                            <strong>Sensors:</strong> CO2, Temp, Presence (LiDAR), Noise
+                        </div>
+                        <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                            <strong>Compute:</strong> Edge AI Processor (NPU)
+                        </div>
+                        <p style="font-size: 11px; color: #666; margin-top: 10px;">
+                            Hardware creates the space. Software creates the intelligence.
+                        </p>
+                    </div>
+                    <div class="card">
+                         <h2><i class="fa-solid fa-server"></i> Local Intelligence</h2>
+                         <p>Unlike competitors, Nexus does not rely on cloud processing for environmental control.</p>
+                         <ul class="dense-list" style="margin-top:10px;">
+                             <li>Latency < 10ms</li>
+                             <li>Works offline</li>
+                             <li>Zero data egress risk</li>
+                         </ul>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card highlight">
+                        <h2><i class="fa-solid fa-shield-halved"></i> The Privacy Protocol</h2>
+                        <p style="font-style: italic; margin-bottom: 15px;">"If privacy requires explanation, the design has failed."</p>
+                        
+                        <table class="data-table" style="color: #333;">
+                            <tr>
+                                <td style="color: white; background: rgba(255,255,255,0.1);"><strong>No Passive Watch</strong></td>
+                                <td style="color: white;">Cameras/Mics physically disconnected unless user activated.</td>
+                            </tr>
+                            <tr>
+                                <td style="color: white; background: rgba(255,255,255,0.1);"><strong>Session Wipe</strong></td>
+                                <td style="color: white;">Memory is formatted after every checkout.</td>
+                            </tr>
+                            <tr>
+                                <td style="color: white; background: rgba(255,255,255,0.1);"><strong>Edge Only</strong></td>
+                                <td style="color: white;">Voice commands processed on-chip, never sent to cloud.</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-chess"></i> Competitive Matrix</h2>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Competitor</th>
+                                    <th>Isolation</th>
+                                    <th>Smart?</th>
+                                    <th>Privacy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="background-color: rgba(180, 148, 89, 0.2); font-weight: bold;">
+                                    <td>NEXUS</td>
+                                    <td>High</td>
+                                    <td>Yes</td>
+                                    <td>High</td>
+                                </tr>
+                                <tr>
+                                    <td>Framery</td>
+                                    <td>High</td>
+                                    <td>Low</td>
+                                    <td>Med</td>
+                                </tr>
+                                <tr>
+                                    <td>Room</td>
+                                    <td>Med</td>
+                                    <td>No</td>
+                                    <td>Low</td>
+                                </tr>
+                                <tr>
+                                    <td>WeWork</td>
+                                    <td>Low</td>
+                                    <td>No</td>
+                                    <td>Low</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="margin-top: 15px;"><strong>Conclusion:</strong> Competitors focus on furniture. Nexus focuses on the OS of work.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1 class="action-title">Diverse Enterprise & Education Verticals Drive a Multi-Billion Dollar TAM.</h1>
+            <div class="grid-4" style="height: 40%;">
+                <div class="card">
+                    <h3><i class="fa-solid fa-building-columns"></i> Universities</h3>
+                    <p><strong>Use:</strong> Thesis work, online exams, interviews.</p>
+                    <p style="margin-top:5px;"><strong>Pain:</strong> Libraries are overcrowded.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-building"></i> Corporate</h3>
+                    <p><strong>Use:</strong> Confidential exec calls, deep focus coding.</p>
+                    <p style="margin-top:5px;"><strong>Pain:</strong> Open plan kills productivity.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-plane"></i> Public Infra</h3>
+                    <p><strong>Use:</strong> Airports, Innovation Hubs, Libraries.</p>
+                    <p style="margin-top:5px;"><strong>Pain:</strong> No privacy in transit.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-heart-pulse"></i> Wellness</h3>
+                    <p><strong>Use:</strong> Sensory reset, meditation, burnout prevention.</p>
+                    <p style="margin-top:5px;"><strong>Pain:</strong> No "safe space" at work.</p>
+                </div>
+            </div>
+
+            <div class="grid-2" style="height: 55%; margin-top: 20px;">
+                <div class="card">
+                    <h2>Go-to-Market Strategy</h2>
+                    <table class="data-table">
+                        <tr>
+                            <th>Phase</th>
+                            <th>Target</th>
+                            <th>Strategy</th>
+                        </tr>
+                        <tr>
+                            <td><strong>1. Seed</strong></td>
+                            <td>Tech Campuses</td>
+                            <td>Pilot programs to validate productivity lift.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Expansion</strong></td>
+                            <td>Enterprise B2B</td>
+                            <td>Direct sales + Leasing partners (JLL/CBRE).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Scale</strong></td>
+                            <td>Consumer/Public</td>
+                            <td>Pay-per-minute pods in airports (B2C app).</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card highlight">
+                    <h2>The Long-Term Vision</h2>
+                    <p style="font-size: 14px; line-height: 1.6;">
+                        Nexus aims to build the standard infrastructure layer for focused human work, just as Wi-Fi became infrastructure for connectivity.
+                    </p>
+                    <br>
+                    <ul class="dense-list" style="color: white;">
+                        <li><strong>Future State:</strong> Offices deploy pods like routers.</li>
+                        <li><strong>Network Effect:</strong> A global network of trusted privacy zones.</li>
+                        <li><strong>Data Play:</strong> Aggregate (anonymized) data on environmental impact on focus.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1 class="action-title">Space-as-a-Service Model Generates High LTV & Recurring Revenue.</h1>
+            <div class="grid-3">
+                <div class="col">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-money-bill-wave"></i> Revenue Streams</h2>
+                        <ul class="dense-list">
+                            <li><strong>HaaS (Hardware as a Service):</strong> Monthly lease per pod (includes maintenance). Low CapEx for clients.</li>
+                            <li><strong>SaaS Subscription:</strong> Fleet management, booking integration, and analytics dashboard.</li>
+                            <li><strong>Direct Sales:</strong> Upfront purchase with annual SLA contract.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h2><i class="fa-solid fa-scale-balanced"></i> Unit Economics</h2>
+                        <div class="metric-row">
+                            <div class="metric-box">
+                                <div class="metric-val">High</div>
+                                <div class="metric-lbl">Gross Margin (At Scale)</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-val">36mo</div>
+                                <div class="metric-lbl">Typical Contract</div>
+                            </div>
+                        </div>
+                        <p>Hardware costs reduce logarithmically with manufacturing volume, while software revenue compounds.</p>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card highlight">
+                        <h2><i class="fa-solid fa-hand-holding-dollar"></i> The Ask</h2>
+                        <p style="font-size: 14px; margin-bottom: 20px;">We are seeking capital to move from prototype to production-grade manufacturing.</p>
+                        
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 4px; margin-bottom: 10px;">
+                            <strong style="color: var(--gold);">Capital Allocation:</strong>
+                            <table class="data-table" style="margin-top: 10px; background: transparent; color: white;">
+                                <tr>
+                                    <td style="border: none; padding: 4px 0; color: white;">Manufacturing Setup</td>
+                                    <td style="border: none; padding: 4px 0; text-align: right; color: var(--gold);">40%</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: none; padding: 4px 0; color: white;">Software/AI Dev</td>
+                                    <td style="border: none; padding: 4px 0; text-align: right; color: var(--gold);">30%</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: none; padding: 4px 0; color: white;">Sales & Marketing</td>
+                                    <td style="border: none; padding: 4px 0; text-align: right; color: var(--gold);">20%</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: none; padding: 4px 0; color: white;">Operations</td>
+                                    <td style="border: none; padding: 4px 0; text-align: right; color: var(--gold);">10%</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-road"></i> Execution Roadmap</h2>
+                        <ul class="dense-list">
+                            <li><strong>Q1:</strong> Finalize Production Design (DFM).</li>
+                            <li><strong>Q2:</strong> Launch Pilot with 3 Enterprise Partners.</li>
+                            <li><strong>Q3:</strong> API Release for Calendar Integrations.</li>
+                            <li><strong>Q4:</strong> Series A for Global Expansion.</li>
+                        </ul>
+                        <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <h3>Why Invest?</h3>
+                            <p><strong>Category Creation:</strong> First intelligent privacy infrastructure.</p>
+                            <p><strong>Trend Alignment:</strong> Remote work + Mental Health.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1 class="action-title">Visionaries Behind the Infrastructure.</h1>
+            <div class="grid-sidebar">
+                <div class="col">
+                    <div class="grid-3">
+                        <div class="card" style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+                            <img src="Parth.jpeg" alt="Parth Jhalaria" class="founder-img">
+                            <h3>Parth Jhalaria</h3>
+                            <p style="font-weight: 700; color: var(--gold);">Co-Founder</p>
+                            <p style="font-size: 11px; color: var(--text-grey); margin-top: 5px;">IPM/2148/04</p>
+                        </div>
+                        
+                        <div class="card" style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+                            <img src="Ayush.jpeg" alt="Ayush Jindal" class="founder-img">
+                            <h3>Ayush Jindal</h3>
+                            <p style="font-weight: 700; color: var(--gold);">Co-Founder</p>
+                            <p style="font-size: 11px; color: var(--text-grey); margin-top: 5px;">IPM/2120/04</p>
+                        </div>
+
+                        <div class="card" style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+                            <img src="Garvit.jpeg" alt="Garvit Anand" class="founder-img">
+                            <h3>Garvit Anand</h3>
+                            <p style="font-weight: 700; color: var(--gold);">Co-Founder</p>
+                            <p style="font-size: 11px; color: var(--text-grey); margin-top: 5px;">IPM/2178/04</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card highlight">
+                         <h2><i class="fa-solid fa-users-gear"></i> Founding Philosophy</h2>
+                         <p>"We believe that deep work is the most valuable asset of the 21st century. Our team combines engineering, architectural design, and AI expertise to reclaim human focus from the noise of the modern world."</p>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card" style="padding: 10px; height: 100%; display: flex; flex-direction: column;">
+                        <img src="pod.png" alt="Nexus Pod Prototype" class="product-hero">
+                        <div style="margin-top: 15px; padding: 0 10px;">
+                            <h3 style="margin-bottom: 5px;">NEXUS POD: Alpha Prototype</h3>
+                            <p>Deployment-ready unit featuring acoustic paneling and integrated bio-adaptive lighting.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide cover-slide">
+             <div style="display: flex; flex-direction: column; height: 100%; justify-content: center; width: 100%;">
+                 
+                 <div class="grid-2" style="align-items: center; gap: 60px;">
+                     <div>
+                        <h1 class="cover-title" style="font-size: 54px; margin-bottom: 30px;">"The real issue is not the lack of tools. It is the absence of focus infrastructure."</h1>
+                        <p style="color: white; font-size: 18px; line-height: 1.6;">
+                            Join us in building the privacy layer for the modern world.
+                        </p>
+                     </div>
+                     
+                     <div style="background: rgba(255,255,255,0.05); padding: 40px; border-radius: 8px; border-left: 4px solid var(--gold);">
+                         <h2 style="color: white; margin-bottom: 20px;">Investment Inquiries</h2>
+                         
+                         <div style="margin-bottom: 20px;">
+                             <div style="font-size: 12px; text-transform: uppercase; color: var(--gold); margin-bottom: 5px;">Primary Contact</div>
+                             <div style="font-size: 20px; font-weight: 700;">Founding Team</div>
+                             <div style="font-size: 16px; margin-top: 5px;">investors@nexuspod.com</div>
+                         </div>
+                         
+                         <div>
+                             <div style="font-size: 12px; text-transform: uppercase; color: var(--gold); margin-bottom: 5px;">Headquarters</div>
+                             <div style="font-size: 16px;">IIM Bodh Gaya</div>
+                         </div>
+                         
+                         <a href="https://ayushjindal123.github.io/NexusPod/" target="_blank" style="text-decoration: none; width: 100%; display: block; margin-top: 30px;">
+                             <button class="nav-btn" style="font-size: 14px; padding: 12px 24px; width: 100%; text-align: center;">
+                                 For website go to this link <i class="fa-solid fa-globe" style="margin-left: 10px;"></i>
+                             </button>
+                         </a>
+
+                     </div>
+                 </div>
+                 
+             </div>
+        </div>
+
+        <div class="nav-controls">
+            <button class="nav-btn" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Back</button>
+            <button class="nav-btn" onclick="nextSlide()">Next <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const steps = document.querySelectorAll('.step');
+        const tracker = document.getElementById('tracker');
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) slide.classList.add('active');
+            });
+
+            // Handle Tracker Visibility
+            // Hide on first (Cover) and last (Closing) slide
+            if (index === 0 || index === slides.length - 1) {
+                tracker.classList.add('hidden');
+            } else {
+                tracker.classList.remove('hidden');
+                
+                // Update tracker steps (offset by 1 because slide 0 is cover)
+                steps.forEach((step, i) => {
+                    step.classList.remove('active');
+                    if (i <= index - 1) step.classList.add('active');
+                });
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+        
+        // Initial check
+        showSlide(0);
+    </script>
+</body>
+</html>
